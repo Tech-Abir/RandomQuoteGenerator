@@ -1,0 +1,300 @@
+index.html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inspirational Quotes</title>
+  <style>
+    :root {
+      --bg-start: #f5f7ff;
+      --bg-end: #e3f2ff;
+      --card-bg: #ffffff;
+      --text: #1f2a44;
+      --muted: #5b6b83;
+      --accent: #3a7af3;
+      --accent-dark: #2f63c5;
+      --shadow: 0 10px 30px rgba(23, 43, 77, 0.12);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 20% 0%, var(--bg-end), var(--bg-start));
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      line-height: 1.5;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 760px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(20px, 4vw, 36px);
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: -40% auto auto -10%;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(closest-side, rgba(58,122,243,0.12), transparent 75%);
+      transform: rotate(15deg);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #7aa9ff);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      box-shadow: 0 6px 18px rgba(58,122,243,0.35);
+      user-select: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(18px, 3.6vw, 22px);
+      letter-spacing: -0.2px;
+    }
+
+    .quote-wrap {
+      margin: 14px 0 18px;
+      min-height: 140px;
+    }
+
+    .quote {
+      font-size: clamp(22px, 5vw, 30px);
+      line-height: 1.35;
+      margin: 0;
+      letter-spacing: -0.3px;
+    }
+
+    .quote::before,
+    .quote::after {
+      color: var(--accent);
+      opacity: 0.2;
+      font-weight: 900;
+    }
+
+    .quote::before { content: "“"; margin-right: 6px; }
+    .quote::after  { content: "”"; margin-left: 6px; }
+
+    .author {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: clamp(14px, 2.6vw, 16px);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.06s ease, box-shadow 0.2s ease, background 0.2s ease;
+      box-shadow: 0 8px 18px rgba(58,122,243,0.35);
+    }
+    button:hover { background: var(--accent-dark); }
+    button:active { transform: translateY(1px); }
+    button:focus-visible {
+      outline: 3px solid rgba(58,122,243,0.5);
+      outline-offset: 2px;
+    }
+
+    .subtle {
+      background: transparent;
+      color: var(--accent);
+      box-shadow: none;
+      border: 1.5px solid rgba(58,122,243,0.25);
+    }
+    .subtle:hover {
+      background: rgba(58,122,243,0.06);
+    }
+
+    .fade {
+      animation: fadeIn 320ms ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade, button { animation: none !important; transition: none !important; }
+    }
+
+    footer {
+      text-align: center;
+      color: #6b7a90;
+      font-size: 13px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="card" aria-labelledby="title">
+      <header>
+        <div class="logo" aria-hidden="true">Q</div>
+        <h1 id="title">Inspirational Quotes</h1>
+      </header>
+
+      <div class="quote-wrap" role="status" aria-live="polite" aria-atomic="true">
+        <p id="quote" class="quote"></p>
+        <p id="author" class="author"></p>
+      </div>
+
+      <div class="controls">
+        <button id="new-quote" aria-label="Show a new random quote">Inspire me</button>
+        <button id="copy-quote" class="subtle" aria-label="Copy quote to clipboard" title="Copy to clipboard">Copy</button>
+      </div>
+    </section>
+    <footer>Click “Inspire me” to get a fresh quote.</footer>
+  </main>
+
+  <script>
+    (function () {
+      const quotes = [
+        { text: "The best way to get started is to quit talking and begin doing.", author: "Walt Disney" },
+        { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
+        { text: "It always seems impossible until it's done.", author: "Nelson Mandela" },
+        { text: "Do not watch the clock. Do what it does. Keep going.", author: "Sam Levenson" },
+        { text: "The future depends on what you do today.", author: "Mahatma Gandhi" },
+        { text: "Whether you think you can or you think you can’t, you’re right.", author: "Henry Ford" },
+        { text: "Don’t let yesterday take up too much of today.", author: "Will Rogers" },
+        { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+        { text: "Everything you’ve ever wanted is on the other side of fear.", author: "George Addair" },
+        { text: "Believe you can and you’re halfway there.", author: "Theodore Roosevelt" },
+        { text: "You miss 100% of the shots you don’t take.", author: "Wayne Gretzky" },
+        { text: "Dream big and dare to fail.", author: "Norman Vaughan" },
+        { text: "Act as if what you do makes a difference. It does.", author: "William James" },
+        { text: "What we think, we become.", author: "Buddha" },
+        { text: "If opportunity doesn’t knock, build a door.", author: "Milton Berle" },
+        { text: "Everything you can imagine is real.", author: "Pablo Picasso" },
+        { text: "Turn your wounds into wisdom.", author: "Oprah Winfrey" },
+        { text: "Hustle beats talent when talent doesn’t hustle.", author: "Ross Simmonds" },
+        { text: "Start where you are. Use what you have. Do what you can.", author: "Arthur Ashe" },
+        { text: "Limit your ‘always’ and your ‘nevers’.", author: "Amy Poehler" },
+        { text: "Quality is not an act, it is a habit.", author: "Aristotle" },
+        { text: "If you want to lift yourself up, lift up someone else.", author: "Booker T. Washington" },
+        { text: "Keep your face always toward the sunshine—and shadows will fall behind you.", author: "Walt Whitman" },
+        { text: "The only limit to our realization of tomorrow is our doubts of today.", author: "Franklin D. Roosevelt" },
+        { text: "Great things are done by a series of small things brought together.", author: "Vincent Van Gogh" }
+      ];
+
+      const elQuote = document.getElementById('quote');
+      const elAuthor = document.getElementById('author');
+      const btnNew = document.getElementById('new-quote');
+      const btnCopy = document.getElementById('copy-quote');
+      let lastIndex = -1;
+
+      function pickRandomIndex() {
+        if (quotes.length === 1) return 0;
+        let idx;
+        do {
+          idx = Math.floor(Math.random() * quotes.length);
+        } while (idx === lastIndex);
+        lastIndex = idx;
+        return idx;
+      }
+
+      function renderQuote(q) {
+        // Trigger a subtle fade-in on updates
+        elQuote.classList.remove('fade');
+        elAuthor.classList.remove('fade');
+        // Force reflow so the animation can restart
+        void elQuote.offsetWidth;
+
+        elQuote.textContent = q.text;
+        elAuthor.textContent = q.author ? `— ${q.author}` : '';
+        elQuote.classList.add('fade');
+        elAuthor.classList.add('fade');
+      }
+
+      function showRandomQuote() {
+        const idx = pickRandomIndex();
+        renderQuote(quotes[idx]);
+      }
+
+      async function copyToClipboard() {
+        const text = `${elQuote.textContent} ${elAuthor.textContent}`;
+        try {
+          await navigator.clipboard.writeText(text.trim());
+          btnCopy.textContent = 'Copied!';
+          setTimeout(() => { btnCopy.textContent = 'Copy'; }, 1200);
+        } catch {
+          // Fallback for older browsers
+          const ta = document.createElement('textarea');
+          ta.value = text.trim();
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); btnCopy.textContent = 'Copied!'; }
+          catch { btnCopy.textContent = 'Failed'; }
+          finally {
+            document.body.removeChild(ta);
+            setTimeout(() => { btnCopy.textContent = 'Copy'; }, 1200);
+          }
+        }
+      }
+
+      btnNew.addEventListener('click', showRandomQuote);
+      btnCopy.addEventListener('click', copyToClipboard);
+
+      // Keyboard shortcut: press space to get a new quote (when not typing)
+      document.addEventListener('keydown', (e) => {
+        const isTyping = ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) || document.activeElement.isContentEditable;
+        if (!isTyping && e.code === 'Space') {
+          e.preventDefault();
+          showRandomQuote();
+        }
+      });
+
+      // Initial render
+      showRandomQuote();
+    })();
+  </script>
+</body>
+</html>
